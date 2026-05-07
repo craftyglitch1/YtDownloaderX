@@ -38,8 +38,17 @@ namespace YtDownloaderX
             ytdlp.StartInfo.Arguments = $"--skip-download --get-title {url}";
             lblOutput.Text = "Getting video title...";
             Application.DoEvents();
+            ytdlp.OutputDataReceived += (sender, e) =>
+            {
+                if (!string.IsNullOrEmpty(e.Data))
+                {
+                    title = e.Data;
+                }
+            };
             ytdlp.Start();
-            title = ytdlp.StandardOutput.ReadToEnd();
+            ytdlp.BeginOutputReadLine();
+            ytdlp.WaitForExit();
+            ytdlp.CancelOutputRead();
             ytdlp.WaitForExit();
             lblOutput.Text = string.Empty;
             MessageBox.Show($"Identified video as \"{title}\"");
